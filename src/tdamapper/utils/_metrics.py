@@ -21,7 +21,7 @@ def manhattan(
 def chebyshev(
     x: NDArray[np.float64], y: NDArray[np.float64]
 ) -> np.float64:  # pragma: no cover
-    return np.linalg.norm(x - y, ord=np.inf)
+    return np.max(np.abs(x - y))
 
 
 @njit(fastmath=True)  # type: ignore
