@@ -34,14 +34,14 @@ class VPArray(Generic[T]):
     """
 
     _dataset: Array[T]
-    _distances: NDArray[np.float_]
+    _distances: NDArray[np.float64]
     _indices: NDArray[np.int_]
     _is_terminal: NDArray[np.bool_]
 
     def __init__(
         self,
         dataset: Array[T],
-        distances: NDArray[np.float_],
+        distances: NDArray[np.float64],
         indices: NDArray[np.int_],
         is_terminal: NDArray[np.bool_],
     ):

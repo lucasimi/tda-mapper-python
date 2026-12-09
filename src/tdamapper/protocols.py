@@ -112,7 +112,7 @@ class Clustering(Protocol[T_contra]):
     labels_: list[int]
 
     def fit(
-        self, X: ArrayRead[T_contra], y: Optional[ArrayRead[T_contra]] = None
+        self, X: ArrayRead[T_contra], y: ArrayRead[T_contra] | None = None
     ) -> Clustering[T_contra]:
         """
         Fit the clustering algorithm to the data.

@@ -7,7 +7,8 @@ while maintaining the heap property.
 
 from __future__ import annotations
 
-from typing import Generic, Iterator, Optional, Protocol, TypeVar
+from collections.abc import Iterator
+from typing import Generic, Protocol, Self, TypeVar
 
 
 def _left(i: int) -> int:
@@ -27,13 +28,13 @@ class Comparable(Protocol):
     Protocol for comparison methods required for a key in the heap.
     """
 
-    def __lt__(self: K, other: K) -> bool: ...
+    def __lt__(self, other: Self) -> bool: ...
 
-    def __le__(self: K, other: K) -> bool: ...
+    def __le__(self, other: Self) -> bool: ...
 
-    def __gt__(self: K, other: K) -> bool: ...
+    def __gt__(self, other: Self) -> bool: ...
 
-    def __ge__(self: K, other: K) -> bool: ...
+    def __ge__(self, other: Self) -> bool: ...
 
 
 K = TypeVar("K", bound=Comparable)
@@ -112,7 +113,7 @@ class MaxHeap(Generic[K, V]):
         """
         return len(self._heap) == 0
 
-    def top(self) -> Optional[tuple[K, V]]:
+    def top(self) -> tuple[K, V] | None:
         """
         Returns the maximum element in the heap without removing it.
 
@@ -123,7 +124,7 @@ class MaxHeap(Generic[K, V]):
             return None
         return self._heap[0].get()
 
-    def pop(self) -> Optional[tuple[K, V]]:
+    def pop(self) -> tuple[K, V] | None:
         """
         Removes and returns the maximum element from the heap.
 

@@ -313,18 +313,18 @@ class FailSafeClustering(ParamsMixin, Generic[T]):
         enable logging, or False to suppress it.
     """
 
-    _clustering: Optional[Clustering[T]]
+    _clustering: Clustering[T] | None
     _verbose: bool
     labels_: list[int]
 
     def __init__(
-        self, clustering: Optional[Clustering[T]] = None, verbose: bool = True
+        self, clustering: Clustering[T] | None = None, verbose: bool = True
     ) -> None:
         self.clustering = clustering
         self.verbose = verbose
 
     def fit(
-        self, X: ArrayRead[T], y: Optional[ArrayRead[T]] = None
+        self, X: ArrayRead[T], y: ArrayRead[T] | None = None
     ) -> FailSafeClustering[T]:
         """
         Fit the clustering algorithm to the data.
@@ -366,7 +366,7 @@ class TrivialClustering(ParamsMixin, Generic[T]):
         pass
 
     def fit(
-        self, X: ArrayRead[T], y: Optional[ArrayRead[T]] = None
+        self, X: ArrayRead[T], y: ArrayRead[T] | None = None
     ) -> TrivialClustering[T]:
         """
         Fit the clustering algorithm to the data.

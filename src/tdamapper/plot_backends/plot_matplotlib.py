@@ -30,9 +30,9 @@ def plot_matplotlib(
     mapper_plot: MapperPlotType,
     width: int,
     height: int,
-    title: Optional[str],
-    colors: NDArray[np.float_],
-    node_size: Union[float, int],
+    title: str | None,
+    colors: NDArray[np.float64],
+    node_size: float,
     agg: Callable[..., Any],
     cmap: str,
 ) -> tuple[Figure, Axes]:
@@ -66,9 +66,9 @@ def plot_matplotlib(
 
 def _plot_nodes(
     mapper_plot: MapperPlotType,
-    title: Optional[str],
-    colors: NDArray[np.float_],
-    node_size: Union[int, float],
+    title: str | None,
+    colors: NDArray[np.float64],
+    node_size: float,
     agg: Callable[..., Any],
     cmap: str,
     ax: Axes,

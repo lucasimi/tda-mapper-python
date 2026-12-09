@@ -54,8 +54,8 @@ class MapperClustering(EstimatorMixin, ParamsMixin, Generic[S_contra, T_contra])
 
     def __init__(
         self,
-        cover: Optional[Cover[T_contra]] = None,
-        clustering: Optional[Clustering[S_contra]] = None,
+        cover: Cover[T_contra] | None = None,
+        clustering: Clustering[S_contra] | None = None,
         n_jobs: int = 1,
     ) -> None:
         self.cover = cover
@@ -63,7 +63,7 @@ class MapperClustering(EstimatorMixin, ParamsMixin, Generic[S_contra, T_contra])
         self.n_jobs = n_jobs
 
     def fit(
-        self, X: ArrayRead[S_contra], y: Optional[ArrayRead[T_contra]] = None
+        self, X: ArrayRead[S_contra], y: ArrayRead[T_contra] | None = None
     ) -> MapperClustering[S_contra, T_contra]:
         """
         Fit the clustering algorithm to the data.
@@ -132,8 +132,8 @@ class MapperAlgorithm(EstimatorMixin, ParamsMixin, Generic[S_contra, T_contra]):
 
     def __init__(
         self,
-        cover: Optional[Cover[T_contra]] = None,
-        clustering: Optional[Clustering[S_contra]] = None,
+        cover: Cover[T_contra] | None = None,
+        clustering: Clustering[S_contra] | None = None,
         failsafe: bool = True,
         verbose: bool = True,
         n_jobs: int = 1,
@@ -145,7 +145,7 @@ class MapperAlgorithm(EstimatorMixin, ParamsMixin, Generic[S_contra, T_contra]):
         self.n_jobs = n_jobs
 
     def fit(
-        self, X: ArrayRead[S_contra], y: Optional[ArrayRead[T_contra]] = None
+        self, X: ArrayRead[S_contra], y: ArrayRead[T_contra] | None = None
     ) -> MapperAlgorithm[S_contra, T_contra]:
         """
         Create the Mapper graph and store it for later use.

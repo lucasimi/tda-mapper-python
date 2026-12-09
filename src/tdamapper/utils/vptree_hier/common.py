@@ -4,7 +4,8 @@ This module provides common utilities and types for the vp-tree implementation.
 
 from __future__ import annotations
 
-from typing import Callable, Generic, Iterator, Literal, Optional, Protocol, TypeVar
+from collections.abc import Callable, Iterator
+from typing import Generic, Literal, Protocol, TypeVar
 
 import numpy as np
 from numpy.typing import NDArray
@@ -33,13 +34,13 @@ class VPArray(Generic[T]):
     """
 
     _dataset: Array[T]
-    _distances: NDArray[np.float_]
+    _distances: NDArray[np.float64]
     _indices: NDArray[np.int_]
 
     def __init__(
         self,
         dataset: Array[T],
-        distances: NDArray[np.float_],
+        distances: NDArray[np.float64],
         indices: NDArray[np.int_],
     ):
         self._dataset = dataset
@@ -169,7 +170,7 @@ class Tree(Protocol[T]):
         """
 
     @property
-    def bounds(self) -> Optional[tuple[int, int]]:
+    def bounds(self) -> tuple[int, int] | None:
         """
         Get the bounds of the node if it is a leaf.
 
@@ -178,7 +179,7 @@ class Tree(Protocol[T]):
         """
 
     @property
-    def ball(self) -> Optional[tuple[float, T]]:
+    def ball(self) -> tuple[float, T] | None:
         """
         Get the ball (radius and center point) of the node if it is an internal
         node.
@@ -188,7 +189,7 @@ class Tree(Protocol[T]):
         """
 
     @property
-    def left(self) -> Optional[Tree[T]]:
+    def left(self) -> Tree[T] | None:
         """
         Get the left child of the node.
 
@@ -196,7 +197,7 @@ class Tree(Protocol[T]):
         """
 
     @property
-    def right(self) -> Optional[Tree[T]]:
+    def right(self) -> Tree[T] | None:
         """
         Get the right child of the node.
 
@@ -221,7 +222,7 @@ class Node(Generic[T]):
         self._right = right
 
     @property
-    def bounds(self) -> Optional[tuple[int, int]]:
+    def bounds(self) -> tuple[int, int] | None:
         """
         Get the bounds of the node if it is a leaf.
 
@@ -230,7 +231,7 @@ class Node(Generic[T]):
         return None
 
     @property
-    def ball(self) -> Optional[tuple[float, T]]:
+    def ball(self) -> tuple[float, T] | None:
         """
         Get the ball (radius and center point) of the node.
 
@@ -248,7 +249,7 @@ class Node(Generic[T]):
         return False
 
     @property
-    def left(self) -> Optional[Tree[T]]:
+    def left(self) -> Tree[T] | None:
         """
         Get the left child of the node.
 
@@ -257,7 +258,7 @@ class Node(Generic[T]):
         return self._left
 
     @property
-    def right(self) -> Optional[Tree[T]]:
+    def right(self) -> Tree[T] | None:
         """
         Get the right child of the node.
 
@@ -279,7 +280,7 @@ class Leaf(Generic[T]):
         self._end = end
 
     @property
-    def bounds(self) -> Optional[tuple[int, int]]:
+    def bounds(self) -> tuple[int, int] | None:
         """
         Get the bounds of the leaf node.
 
@@ -298,7 +299,7 @@ class Leaf(Generic[T]):
         return True
 
     @property
-    def ball(self) -> Optional[tuple[float, T]]:
+    def ball(self) -> tuple[float, T] | None:
         """
         Get the ball (radius and center point) of the node if it is an internal
         node.
@@ -308,7 +309,7 @@ class Leaf(Generic[T]):
         return None
 
     @property
-    def left(self) -> Optional[Tree[T]]:
+    def left(self) -> Tree[T] | None:
         """
         Get the left child of the node.
 
@@ -317,7 +318,7 @@ class Leaf(Generic[T]):
         return None
 
     @property
-    def right(self) -> Optional[Tree[T]]:
+    def right(self) -> Tree[T] | None:
         """
         Get the right child of the node.
 
