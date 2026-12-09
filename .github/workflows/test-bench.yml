@@ -13,13 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
         include:
           - python-version: 3.11
             allow-failure: false
           - python-version: 3.12
             allow-failure: false
           - python-version: 3.13
+            allow-failure: false
+          - python-version: 3.14
             allow-failure: false
     continue-on-error: ${{ matrix.allow-failure }}
     name: Python ${{ matrix.python-version }} bench tests
