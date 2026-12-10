@@ -31,11 +31,9 @@
 
 |Source Code|
 
-|PyOpenSci| |DOI| |Repo Status| 
-
-|PyPI version| |downloads| 
-
-|test| |codecov| |docs| |publish|
+| |PyOpenSci| |DOI| |Repo Status|
+| |PyPI version| |downloads|
+| |test| |codecov| |docs| |publish|
 
 tda-mapper
 ==========

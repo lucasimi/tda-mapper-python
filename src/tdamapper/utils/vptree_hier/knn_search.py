@@ -2,7 +2,8 @@
 This module provides a k-nearest neighbors search implementation for a vp-tree.
 """
 
-from typing import Callable, Generic, TypeVar
+from collections.abc import Callable
+from typing import Generic, TypeVar
 
 from tdamapper.utils.heap import MaxHeap
 from tdamapper.utils.vptree_hier.common import Tree, VPArray, VPTreeType

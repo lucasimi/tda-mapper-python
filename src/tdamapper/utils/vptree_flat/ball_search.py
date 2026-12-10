@@ -4,7 +4,8 @@ This module provides a ball search implementation for a vp-tree.
 
 from __future__ import annotations
 
-from typing import Callable, Generic, TypeVar
+from collections.abc import Callable
+from typing import Generic, TypeVar
 
 from tdamapper.utils.vptree_flat.common import VPArray, VPTreeType, _mid
 

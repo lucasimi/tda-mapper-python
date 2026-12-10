@@ -99,3 +99,38 @@ def test_supported_metrics():
 def test_non_existent_metric():
     with pytest.raises(ValueError):
         get_metric("non_existent_metric")
+
+
+def test_euclidean():
+    u = np.array([0.0, 1.0, 2.0, 3.0])
+    v = np.array([1.0, 2.0, 3.0, 4.0])
+    assert euclidean()(u, u) == 0.0
+    assert euclidean()(u, v) == 2.0
+
+
+def test_manhattan():
+    u = np.array([0.0, 1.0, 2.0, 3.0])
+    v = np.array([1.0, 2.0, 3.0, 4.0])
+    assert manhattan()(u, u) == 0.0
+    assert manhattan()(u, v) == 4.0
+
+
+def test_chebyshev():
+    u = np.array([0.0, 1.0, 2.0, 3.0])
+    v = np.array([1.0, 2.0, 3.0, 4.0])
+    assert chebyshev()(u, u) == 0.0
+    assert chebyshev()(u, v) == 1.0
+
+
+def test_cosine():
+    u = np.array([0.0, 1.0])
+    v = np.array([1.0, 0.0])
+    assert cosine()(u, u) == 0.0
+    assert cosine()(u, v) == math.sqrt(2.0)
+
+
+def test_minkowski():
+    u = np.array([0.0, 1.0, 2.0, 3.0])
+    v = np.array([1.0, 2.0, 3.0, 4.0])
+    assert minkowski(p=1)(u, v) == 4.0
+    assert minkowski(p=2)(u, v) == 2.0

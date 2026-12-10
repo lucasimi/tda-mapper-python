@@ -20,7 +20,7 @@ def test_partition(arr, arr_extra):
     n = len(arr)
     for choice in range(n):
         h = partition(arr, 0, n, choice, arr_extra)
-        for i in range(0, h):
+        for i in range(h):
             assert arr[i] < choice
         for i in range(h, n):
             assert arr[i] >= choice
@@ -42,7 +42,7 @@ def test_quickselect(arr, arr_extra):
     for choice in range(n):
         quickselect(arr, 0, n, choice, arr_extra)
         val = arr[choice]
-        for i in range(0, choice):
+        for i in range(choice):
             assert arr[i] <= val
         for i in range(choice, n):
             assert arr[i] >= val

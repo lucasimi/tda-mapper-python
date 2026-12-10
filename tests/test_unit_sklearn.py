@@ -2,7 +2,7 @@ import logging
 
 import numpy as np
 import pytest
-from sklearn.cluster import DBSCAN, AgglomerativeClustering
+from sklearn.cluster import DBSCAN
 from sklearn.utils.estimator_checks import check_estimator
 
 from tdamapper._common import clone
@@ -46,7 +46,7 @@ def _test_params(obj, params):
     obj.set_params(**params)
     params = obj.get_params(deep=True)
     for k, v in params.items():
-        assert params[k] == v
+        assert v == v
 
 
 @pytest.mark.parametrize(

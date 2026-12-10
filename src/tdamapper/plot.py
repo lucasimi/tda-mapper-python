@@ -2,7 +2,8 @@
 This module provides functionalities to visualize the Mapper graph.
 """
 
-from typing import Any, Callable, Literal, Optional, Union
+from collections.abc import Callable
+from typing import Any, Literal
 
 import igraph as ig
 import networkx as nx
@@ -26,7 +27,7 @@ class MapperPlot:
 
     :param graph: The precomputed Mapper graph to be embedded. This can be
         obtained by calling :func:`tdamapper.core.mapper_graph` or
-        :func:`tdamapper.core.MapperAlgorithm.fit_transform`.
+        :func:`tdamapper.learn.MapperAlgorithm.fit_transform`.
     :param dim: The dimension of the graph embedding.
     :param iterations: The number of iterations used to construct the graph
         embedding.
@@ -40,7 +41,7 @@ class MapperPlot:
         graph: nx.Graph,
         dim: Literal[2, 3],
         iterations: int = 50,
-        seed: Optional[int] = None,
+        seed: int | None = None,
         layout_engine: Literal["igraph", "networkx"] = "igraph",
     ) -> None:
         self.graph = graph
@@ -97,10 +98,10 @@ class MapperPlot:
 
     def plot_matplotlib(
         self,
-        colors: NDArray[np.float_],
+        colors: NDArray[np.float64],
         node_size: int = 1,
         agg: Callable[..., Any] = np.nanmean,
-        title: Optional[str] = None,
+        title: str | None = None,
         cmap: str = "jet",
         width: int = 512,
         height: int = 512,
@@ -138,13 +139,13 @@ class MapperPlot:
 
     def plot_plotly(
         self,
-        colors: NDArray[np.float_],
-        node_size: Union[int, float, list[Union[int, float]]] = 1,
+        colors: NDArray[np.float64],
+        node_size: float | list[int | float] = 1,
         agg: Callable[..., Any] = np.nanmean,
-        title: Optional[Union[str, list[str]]] = None,
-        cmap: Union[str, list[str]] = "jet",
-        width: Optional[int] = None,
-        height: Optional[int] = None,
+        title: str | list[str] | None = None,
+        cmap: str | list[str] = "jet",
+        width: int | None = None,
+        height: int | None = None,
     ) -> go.Figure:
         """
         Draw an interactive plot using Plotly.
@@ -183,13 +184,13 @@ class MapperPlot:
     def plot_plotly_update(
         self,
         fig: go.Figure,
-        colors: Optional[NDArray[np.float_]] = None,
-        node_size: Optional[Union[int, float, list[Union[int, float]]]] = None,
-        agg: Optional[Callable[..., Any]] = None,
-        title: Optional[str] = None,
-        cmap: Optional[str] = None,
-        width: Optional[int] = None,
-        height: Optional[int] = None,
+        colors: NDArray[np.float64] | None = None,
+        node_size: float | list[int | float] | None = None,
+        agg: Callable[..., Any] | None = None,
+        title: str | None = None,
+        cmap: str | None = None,
+        width: int | None = None,
+        height: int | None = None,
     ) -> go.Figure:
         """
         Draw an interactive plot using Plotly on a previously rendered figure.
@@ -231,10 +232,10 @@ class MapperPlot:
     def plot_pyvis(
         self,
         output_file: str,
-        colors: NDArray[np.float_],
+        colors: NDArray[np.float64],
         node_size: int = 1,
         agg: Callable[..., Any] = np.nanmean,
-        title: Optional[str] = None,
+        title: str | None = None,
         cmap: str = "jet",
         width: int = 512,
         height: int = 512,

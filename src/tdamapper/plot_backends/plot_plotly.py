@@ -3,7 +3,8 @@ This module provides functionalities to visualize the Mapper graph based on
 plotly.
 """
 
-from typing import Any, Callable, Optional, Union
+from collections.abc import Callable
+from typing import Any
 
 import networkx as nx
 import numpy as np
@@ -81,7 +82,7 @@ def _fmt(x: Any, max_len: int = 3) -> str:
     return f"{x:{fmt}}"
 
 
-def _to_cmaps(cmap: Optional[Union[str, list[str]]]) -> list[str]:
+def _to_cmaps(cmap: str | list[str] | None) -> list[str]:
     """Convert a single cmap or a list of cmaps to a list of cmaps."""
     if cmap is None:
         return [DEFAULT_CMAP]
@@ -90,10 +91,10 @@ def _to_cmaps(cmap: Optional[Union[str, list[str]]]) -> list[str]:
     elif isinstance(cmap, list):
         return cmap
     else:
-        raise ValueError(f"Invalid cmap type: {type(cmap)}. Expected str or list[str].")
+        raise TypeError(f"Invalid cmap type: {type(cmap)}. Expected str or list[str].")
 
 
-def _to_colors(colors: Union[NDArray[np.float_], list[float]]) -> NDArray[np.float_]:
+def _to_colors(colors: NDArray[np.float64] | list[float]) -> NDArray[np.float64]:
     """Convert colors to a numpy array."""
     colors_arr = np.array(colors)
     if colors_arr.ndim == 1:
@@ -106,7 +107,7 @@ def _to_colors(colors: Union[NDArray[np.float_], list[float]]) -> NDArray[np.flo
         )
 
 
-def _to_titles(title: Optional[Union[str, list[str]]], colors_num: int) -> list[str]:
+def _to_titles(title: str | list[str] | None, colors_num: int) -> list[str]:
     if title is None:
         return [f"{i}" for i in range(colors_num)]
     elif isinstance(title, str):
@@ -123,7 +124,7 @@ def _to_titles(title: Optional[Union[str, list[str]]], colors_num: int) -> list[
 
 
 def _to_node_sizes(
-    node_size: Optional[Union[int, float, list[Union[int, float]]]],
+    node_size: float | list[int | float] | None,
 ) -> list[float]:
     if isinstance(node_size, (int, float)):
         return [node_size]
@@ -136,7 +137,7 @@ def _to_node_sizes(
         )
 
 
-def _get_cmap_rgb(cmap: str) -> list[list[Union[float, str]]]:
+def _get_cmap_rgb(cmap: str) -> list[list[float | str]]:
     """Return a colorscale in [[float, 'rgb(r,g,b)']] format."""
     base_scale = pc.get_colorscale(cmap)
     # If it's already in [float, color] format, we're good
@@ -145,13 +146,13 @@ def _get_cmap_rgb(cmap: str) -> list[list[Union[float, str]]]:
 
 def plot_plotly(
     mapper_plot: MapperPlotType,
-    colors: Union[NDArray[np.float_], list[float]],
-    node_size: Optional[Union[int, float, list[Union[int, float]]]] = None,
-    title: Optional[Union[str, list[str]]] = None,
+    colors: NDArray[np.float64] | list[float],
+    node_size: float | list[int | float] | None = None,
+    title: str | list[str] | None = None,
     agg: Callable[..., Any] = np.nanmean,
-    cmap: Optional[Union[str, list[str]]] = None,
-    width: Optional[int] = None,
-    height: Optional[int] = None,
+    cmap: str | list[str] | None = None,
+    width: int | None = None,
+    height: int | None = None,
 ) -> go.Figure:
     """
     Draw an interactive plot using Plotly.
@@ -197,13 +198,13 @@ def plot_plotly(
 def plot_plotly_update(
     mapper_plot: MapperPlotType,
     fig: go.Figure,
-    width: Optional[int] = None,
-    height: Optional[int] = None,
-    node_size: Optional[Union[int, float, list[Union[int, float]]]] = None,
-    colors: Optional[Union[list[float], NDArray[np.float_]]] = None,
-    title: Optional[Union[str, list[str]]] = None,
-    agg: Optional[Callable[..., Any]] = None,
-    cmap: Optional[Union[str, list[str]]] = None,
+    width: int | None = None,
+    height: int | None = None,
+    node_size: float | list[int | float] | None = None,
+    colors: list[float] | NDArray[np.float64] | None = None,
+    title: str | list[str] | None = None,
+    agg: Callable[..., Any] | None = None,
+    cmap: str | list[str] | None = None,
 ) -> go.Figure:
     """
     Draw an interactive plot using Plotly on a previously rendered figure.
@@ -279,7 +280,7 @@ class PlotlyPlot:
     """
 
     def __init__(
-        self, mapper_plot: MapperPlotType, fig: Optional[go.Figure] = None
+        self, mapper_plot: MapperPlotType, fig: go.Figure | None = None
     ) -> None:
         self.mapper_plot = mapper_plot
         self.fig = fig
@@ -289,13 +290,13 @@ class PlotlyPlot:
 
     def plot(
         self,
-        colors: NDArray[np.float_],
+        colors: NDArray[np.float64],
         node_sizes: list[float],
         titles: list[str],
         agg: Callable[..., Any],
         cmaps: list[str],
-        width: Optional[int] = None,
-        height: Optional[int] = None,
+        width: int | None = None,
+        height: int | None = None,
     ) -> go.Figure:
         """
         Create a Plotly figure with the Mapper graph.
@@ -338,10 +339,8 @@ class PlotlyPlot:
             [self.positions[n][i] for n in self.graph.nodes()] for i in range(self.dim)
         )
 
-    def _edge_pos_array(self) -> tuple[list[Optional[float]], ...]:
-        edges_arr: tuple[list[Optional[float]], ...] = tuple(
-            [] for i in range(self.dim)
-        )
+    def _edge_pos_array(self) -> tuple[list[float | None], ...]:
+        edges_arr: tuple[list[float | None], ...] = tuple([] for i in range(self.dim))
         for edge in self.graph.edges():
             pos0, pos1 = self.positions[edge[0]], self.positions[edge[1]]
             for i in range(self.dim):
@@ -395,7 +394,7 @@ class PlotlyPlot:
             edge_col.append(c1)
         return edge_col
 
-    def _set_colors(self, colors: NDArray[np.float_], agg: Callable[..., Any]) -> None:
+    def _set_colors(self, colors: NDArray[np.float64], agg: Callable[..., Any]) -> None:
         node_col_agg = aggregate_graph(colors, self.graph, agg)
         node_col_arr = list(node_col_agg.values())
         scatter_text = self._text(node_col_agg)
@@ -467,12 +466,12 @@ class PlotlyPlot:
     def _set_figure(
         self,
         node_sizes: list[float],
-        colors: NDArray[np.float_],
+        colors: NDArray[np.float64],
         titles: list[str],
         agg: Callable[..., Any],
         cmaps: list[str],
-        width: Optional[int] = None,
-        height: Optional[int] = None,
+        width: int | None = None,
+        height: int | None = None,
     ) -> None:
         node_pos_arr = self._node_pos_array()
         edge_pos_arr = self._edge_pos_array()
@@ -493,13 +492,13 @@ class PlotlyPlot:
 
     def update_figure(
         self,
-        titles: Optional[list[str]] = None,
-        node_sizes: Optional[list[float]] = None,
-        colors: Optional[NDArray[np.float_]] = None,
-        agg: Optional[Callable[..., Any]] = None,
-        cmaps: Optional[list[str]] = None,
-        width: Optional[int] = None,
-        height: Optional[int] = None,
+        titles: list[str] | None = None,
+        node_sizes: list[float] | None = None,
+        colors: NDArray[np.float64] | None = None,
+        agg: Callable[..., Any] | None = None,
+        cmaps: list[str] | None = None,
+        width: int | None = None,
+        height: int | None = None,
     ) -> None:
         """
         Update the Plotly figure with new parameters.
@@ -532,7 +531,7 @@ class PlotlyPlot:
 
     def _nodes_trace(
         self, node_pos_arr: tuple[list[float], ...]
-    ) -> Union[go.Scatter, go.Scatter3d]:
+    ) -> go.Scatter | go.Scatter3d:
         scatter = dict(
             name=_NODES_TRACE,
             x=node_pos_arr[0],
@@ -559,8 +558,8 @@ class PlotlyPlot:
             return go.Scatter(scatter)
 
     def _edges_trace(
-        self, edge_pos_arr: tuple[list[Optional[float]], ...]
-    ) -> Union[go.Scatter, go.Scatter3d]:
+        self, edge_pos_arr: tuple[list[float | None], ...]
+    ) -> go.Scatter | go.Scatter3d:
         scatter = dict(
             name=_EDGES_TRACE,
             x=edge_pos_arr[0],
@@ -665,11 +664,11 @@ class PlotlyPlot:
 
     def set_ui(
         self,
-        cmaps: Optional[list[str]],
-        colors: Optional[NDArray[np.float_]],
-        titles: Optional[list[str]],
-        agg: Optional[Callable[..., Any]],
-        node_sizes: Optional[list[float]],
+        cmaps: list[str] | None,
+        colors: NDArray[np.float64] | None,
+        titles: list[str] | None,
+        agg: Callable[..., Any] | None,
+        node_sizes: list[float] | None,
     ) -> None:
         """
         Set the UI elements for the Plotly figure.
@@ -802,7 +801,7 @@ class PlotlyPlot:
         )
 
     def _ui_menu_color(
-        self, colors: NDArray[np.float_], titles: list[str], agg: Callable[..., Any]
+        self, colors: NDArray[np.float64], titles: list[str], agg: Callable[..., Any]
     ) -> dict[str, Any]:
         colors_arr = np.array(colors)
         colors_num = colors_arr.shape[1] if colors_arr.ndim == 2 else 1

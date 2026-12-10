@@ -1,4 +1,4 @@
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 from numba import njit
@@ -78,7 +78,7 @@ def _quickselect(
 
 
 def _to_array(
-    extra1: Optional[Array[Any]] = None, extra2: Optional[Array[Any]] = None
+    extra1: Array[Any] | None = None, extra2: Array[Any] | None = None
 ) -> tuple[Array[Any], Array[Any]]:
     extra1_arr = _ARR if extra1 is None else extra1
     extra2_arr = _ARR if extra2 is None else extra2
@@ -86,7 +86,7 @@ def _to_array(
 
 
 def _use_array(
-    extra1: Optional[Array[Any]] = None, extra2: Optional[Array[Any]] = None
+    extra1: Array[Any] | None = None, extra2: Array[Any] | None = None
 ) -> tuple[bool, bool]:
     use_extra1 = extra1 is not None
     use_extra2 = extra2 is not None
@@ -97,8 +97,8 @@ def swap_all(
     arr: Array[Any],
     i: int,
     j: int,
-    extra1: Optional[Array[Any]] = None,
-    extra2: Optional[Array[Any]] = None,
+    extra1: Array[Any] | None = None,
+    extra2: Array[Any] | None = None,
 ) -> None:
     extra1_arr, extra2_arr = _to_array(extra1, extra2)
     use_extra1, use_extra2 = _use_array(extra1, extra2)
@@ -118,8 +118,8 @@ def partition(
     start: int,
     end: int,
     p_ord: Any,
-    extra1: Optional[Array[Any]] = None,
-    extra2: Optional[Array[Any]] = None,
+    extra1: Array[Any] | None = None,
+    extra2: Array[Any] | None = None,
 ) -> int:
     extra1_arr, extra2_arr = _to_array(extra1, extra2)
     use_extra1, use_extra2 = _use_array(extra1, extra2)
@@ -140,8 +140,8 @@ def quickselect(
     start: int,
     end: int,
     k: int,
-    extra1: Optional[Array[Any]] = None,
-    extra2: Optional[Array[Any]] = None,
+    extra1: Array[Any] | None = None,
+    extra2: Array[Any] | None = None,
 ) -> None:
     extra1_arr, extra2_arr = _to_array(extra1, extra2)
     use_extra1, use_extra2 = _use_array(extra1, extra2)

@@ -8,14 +8,17 @@ import cProfile
 import io
 import pstats
 import warnings
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any, Self, TypeVar
 
 import numpy as np
 from numpy.typing import NDArray
 
-from tdamapper.protocols import Array, ArrayRead
+from tdamapper.protocols import Array, ArrayRead, Clustering, Cover
 
 warnings.filterwarnings("default", category=DeprecationWarning, module=r"^tdamapper\.")
+
+P = TypeVar("P", Cover, Clustering)
 
 
 def deprecated(msg: str) -> Callable[..., Any]:
@@ -83,15 +86,11 @@ class EstimatorMixin:
         y_ = np.asarray(y)
 
         if X_.size == 0:
-            msg = (
-                f"0 feature(s) (shape={X_.shape}) while a minimum of 1 is " "required."
-            )
+            msg = f"0 feature(s) (shape={X_.shape}) while a minimum of 1 is required."
             raise ValueError(msg)
 
         if y_.size == 0:
-            msg = (
-                f"0 feature(s) (shape={y_.shape}) while a minimum of 1 is " "required."
-            )
+            msg = f"0 feature(s) (shape={y_.shape}) while a minimum of 1 is required."
             raise ValueError(msg)
 
         if X_.ndim == 1:
@@ -156,7 +155,7 @@ class ParamsMixin:
                         params[f"{k}__{_k}"] = _v
         return params
 
-    def set_params(self, **params: dict[str, Any]) -> ParamsMixin:
+    def set_params(self, **params: Any) -> Self:
         """
         Set public parameters. Only updates attributes that already exist.
         """
@@ -189,7 +188,7 @@ class ParamsMixin:
         return f"{self.__class__.__name__}({', '.join(args_repr)})"
 
 
-def clone(obj: Any) -> Any:
+def clone(obj: P) -> P:
     """
     Clone an estimator, returning a new one, unfitted, having the same public
     parameters.

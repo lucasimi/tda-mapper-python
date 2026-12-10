@@ -33,12 +33,12 @@ Supported distance metrics include:
 - *Cosine*: A distance on unit vectors based on cosine similarity.
 """
 
-from typing import Any, Literal, Union, get_args
+from typing import Any, Literal, get_args
 
 import numpy as np
 
-import tdamapper.utils._metrics as _metrics
 from tdamapper.protocols import Metric
+from tdamapper.utils import _metrics
 
 MetricLiteral = Literal[
     "euclidean",
@@ -94,7 +94,7 @@ def chebyshev() -> Metric[Any]:
     return _metrics.chebyshev
 
 
-def minkowski(p: Union[int, float]) -> Metric[Any]:
+def minkowski(p: float) -> Metric[Any]:
     """
     Return the Minkowski distance function for order p on vectors.
 
@@ -142,7 +142,7 @@ def cosine() -> Metric[Any]:
     return _metrics.cosine
 
 
-def get_metric(metric: Union[MetricLiteral, Metric[Any]], **kwargs: Any) -> Metric[Any]:
+def get_metric(metric: MetricLiteral | Metric[Any], **kwargs: Any) -> Metric[Any]:
     """
     Return a distance function based on the specified string or callable.
 

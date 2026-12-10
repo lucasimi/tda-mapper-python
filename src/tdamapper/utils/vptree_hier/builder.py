@@ -2,8 +2,9 @@
 This module contains a builder for constructing the vp-tree from a dataset.
 """
 
+from collections.abc import Callable
 from random import randrange
-from typing import Callable, Generic, TypeVar
+from typing import Generic, TypeVar
 
 import numpy as np
 

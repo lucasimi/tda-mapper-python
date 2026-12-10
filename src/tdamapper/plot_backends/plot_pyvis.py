@@ -4,7 +4,8 @@ pyvis.
 """
 
 import math
-from typing import Any, Callable, Optional, Union
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 import plotly.colors as pc
@@ -33,7 +34,7 @@ def _colorbar(
     cmap: str,
     cmin: float,
     cmax: float,
-    title: Optional[str],
+    title: str | None,
 ) -> go.Figure:
     colorbar_fig = go.Figure()
     colorbar_fig.add_trace(
@@ -141,10 +142,10 @@ def _combine(network: Network, colorbar: go.Figure) -> str:
 def plot_pyvis(
     mapper_plot: MapperPlotType,
     output_file: str,
-    colors: NDArray[np.float_],
-    node_size: Union[float, int],
+    colors: NDArray[np.float64],
+    node_size: float,
     agg: Callable[..., Any],
-    title: Optional[str],
+    title: str | None,
     width: int,
     height: int,
     cmap: str,
@@ -183,8 +184,8 @@ def plot_pyvis(
 
 def _compute_net(
     mapper_plot: MapperPlotType,
-    colors: NDArray[np.float_],
-    node_size: Union[float, int],
+    colors: NDArray[np.float64],
+    node_size: float,
     agg: Callable[..., Any],
     width: int,
     height: int,
@@ -208,10 +209,8 @@ def _compute_net(
     max_node_size = -float("inf")
     for node in nodes:
         n_size = nodes[node]["size"]
-        if n_size > max_node_size:
-            max_node_size = n_size
-        if n_size < min_node_size:
-            min_node_size = n_size
+        max_node_size = max(max_node_size, n_size)
+        min_node_size = min(min_node_size, n_size)
 
     node_colors = aggregate_graph(colors, graph, agg)
 
@@ -219,10 +218,8 @@ def _compute_net(
     max_node_color = -float("inf")
     for node in nodes:
         node_color = node_colors[node]
-        if node_color > max_node_color:
-            max_node_color = node_color
-        if node_color < min_node_color:
-            min_node_color = node_color
+        max_node_color = max(max_node_color, node_color)
+        min_node_color = min(min_node_color, node_color)
     node_color_range = max_node_color - min_node_color
 
     def _size(node: int) -> int:

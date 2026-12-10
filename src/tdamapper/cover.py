@@ -9,7 +9,8 @@ Indeed, the overlaps of the open subsets define the edges of the Mapper graph.
 from __future__ import annotations
 
 import math
-from typing import Any, Callable, Generic, Iterator, Literal, Optional, TypeVar, Union
+from collections.abc import Callable, Iterator
+from typing import Any, Generic, Literal, TypeVar
 
 import numpy as np
 from numpy.typing import NDArray
@@ -111,11 +112,11 @@ class BallCover(ParamsMixin, Generic[T_contra]):
     def __init__(
         self,
         radius: float = 1.0,
-        metric: Union[MetricLiteral, Metric[Any]] = "euclidean",
-        metric_params: Optional[dict[str, Any]] = None,
+        metric: MetricLiteral | Metric[Any] = "euclidean",
+        metric_params: dict[str, Any] | None = None,
         kind: VPTreeKind = "flat",
         leaf_capacity: int = 1,
-        leaf_radius: Optional[float] = None,
+        leaf_radius: float | None = None,
         pivoting: PivotingStrategy = "disabled",
     ) -> None:
         self.radius = radius
@@ -212,10 +213,10 @@ class KNNCover(ParamsMixin, Generic[T_contra]):
     def __init__(
         self,
         neighbors: int = 1,
-        metric: Union[MetricLiteral, Metric[Any]] = "euclidean",
-        metric_params: Optional[dict[str, Any]] = None,
+        metric: MetricLiteral | Metric[Any] = "euclidean",
+        metric_params: dict[str, Any] | None = None,
         kind: VPTreeKind = "flat",
-        leaf_capacity: Optional[int] = None,
+        leaf_capacity: int | None = None,
         leaf_radius: float = 0.0,
         pivoting: PivotingStrategy = "disabled",
     ) -> None:
@@ -309,18 +310,18 @@ class BaseCubicalCover:
 
     _overlap_frac: float
     _n_intervals: int
-    _min: NDArray[np.float_]
-    _max: NDArray[np.float_]
-    _delta: NDArray[np.float_]
-    _cover: BallCover[NDArray[np.float_]]
+    _min: NDArray[np.float64]
+    _max: NDArray[np.float64]
+    _delta: NDArray[np.float64]
+    _cover: BallCover[NDArray[np.float64]]
 
     def __init__(
         self,
         n_intervals: int = 1,
-        overlap_frac: Optional[float] = None,
+        overlap_frac: float | None = None,
         kind: VPTreeKind = "flat",
         leaf_capacity: int = 1,
-        leaf_radius: Optional[float] = None,
+        leaf_radius: float | None = None,
         pivoting: PivotingStrategy = "disabled",
     ) -> None:
         self.n_intervals = n_intervals
@@ -331,8 +332,8 @@ class BaseCubicalCover:
         self.pivoting = pivoting
 
     def _get_center(
-        self, x: NDArray[np.float_]
-    ) -> tuple[tuple[float], NDArray[np.float_]]:
+        self, x: NDArray[np.float64]
+    ) -> tuple[tuple[float], NDArray[np.float64]]:
         offset = self._offset(x)
         center = self._phi(x)
         return tuple(offset), center
@@ -341,22 +342,22 @@ class BaseCubicalCover:
         beta = math.pow(1.0 - overlap_vol_frac, 1.0 / dim)
         return 1.0 - 1.0 / (2.0 - beta)
 
-    def _offset(self, x: NDArray[np.float_]) -> NDArray[np.float_]:
+    def _offset(self, x: NDArray[np.float64]) -> NDArray[np.float64]:
         return np.minimum(self._n_intervals - 1, np.floor(self._gamma_n(x)))
 
-    def _phi(self, x: NDArray[np.float_]) -> NDArray[np.float_]:
+    def _phi(self, x: NDArray[np.float64]) -> NDArray[np.float64]:
         offset = self._offset(x)
         return self._gamma_n_inv(0.5 + offset)
 
-    def _gamma_n(self, x: NDArray[np.float_]) -> NDArray[np.float_]:
+    def _gamma_n(self, x: NDArray[np.float64]) -> NDArray[np.float64]:
         return self._n_intervals * (x - self._min) / self._delta
 
-    def _gamma_n_inv(self, x: NDArray[np.float_]) -> NDArray[np.float_]:
+    def _gamma_n_inv(self, x: NDArray[np.float64]) -> NDArray[np.float64]:
         return self._min + self._delta * x / self._n_intervals
 
     def _get_bounds(
-        self, X: NDArray[np.float_]
-    ) -> tuple[NDArray[np.float_], NDArray[np.float_], NDArray[np.float_]]:
+        self, X: NDArray[np.float64]
+    ) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
         if (X is None) or len(X) == 0:
             raise ValueError("The dataset is empty.")
         _min, _max = X[0], X[0]
@@ -367,7 +368,7 @@ class BaseCubicalCover:
         _delta[(_delta >= -eps) & (_delta <= eps)] = self._n_intervals
         return _min, _max, _delta
 
-    def fit(self, X: ArrayRead[NDArray[np.float_]]) -> BaseCubicalCover:
+    def fit(self, X: ArrayRead[NDArray[np.float64]]) -> BaseCubicalCover:
         """
         Train internal parameters.
 
@@ -403,7 +404,7 @@ class BaseCubicalCover:
         self._cover.fit(X_)
         return self
 
-    def search(self, x: NDArray[np.float_]) -> list[int]:
+    def search(self, x: NDArray[np.float64]) -> list[int]:
         """
         Return a list of neighbors for the query point.
 
@@ -449,10 +450,10 @@ class ProximityCubicalCover(BaseCubicalCover, ParamsMixin):
     def __init__(
         self,
         n_intervals: int = 1,
-        overlap_frac: Optional[float] = None,
+        overlap_frac: float | None = None,
         kind: VPTreeKind = "flat",
         leaf_capacity: int = 1,
-        leaf_radius: Optional[float] = None,
+        leaf_radius: float | None = None,
         pivoting: PivotingStrategy = "disabled",
     ) -> None:
         super().__init__(
@@ -464,7 +465,7 @@ class ProximityCubicalCover(BaseCubicalCover, ParamsMixin):
             pivoting=pivoting,
         )
 
-    def apply(self, X: ArrayRead[NDArray[np.float_]]) -> Iterator[list[int]]:
+    def apply(self, X: ArrayRead[NDArray[np.float64]]) -> Iterator[list[int]]:
         """
         Covers the dataset using proximity-net.
 
@@ -507,10 +508,10 @@ class StandardCubicalCover(BaseCubicalCover, ParamsMixin):
     def __init__(
         self,
         n_intervals: int = 1,
-        overlap_frac: Optional[float] = None,
+        overlap_frac: float | None = None,
         kind: VPTreeKind = "flat",
         leaf_capacity: int = 1,
-        leaf_radius: Optional[float] = None,
+        leaf_radius: float | None = None,
         pivoting: PivotingStrategy = "disabled",
     ) -> None:
         super().__init__(
@@ -523,8 +524,8 @@ class StandardCubicalCover(BaseCubicalCover, ParamsMixin):
         )
 
     def _landmarks(
-        self, X: ArrayRead[NDArray[np.float_]]
-    ) -> dict[tuple[float], NDArray[np.float_]]:
+        self, X: ArrayRead[NDArray[np.float64]]
+    ) -> dict[tuple[float], NDArray[np.float64]]:
         lmrks = {}
         for x in X:
             lmrk, _ = self._get_center(x)
@@ -532,7 +533,7 @@ class StandardCubicalCover(BaseCubicalCover, ParamsMixin):
                 lmrks[lmrk] = x
         return lmrks
 
-    def apply(self, X: ArrayRead[NDArray[np.float_]]) -> Iterator[list[int]]:
+    def apply(self, X: ArrayRead[NDArray[np.float64]]) -> Iterator[list[int]]:
         """
         Covers the dataset using landmarks.
 
@@ -584,16 +585,16 @@ class CubicalCover(ParamsMixin):
     :param pivoting: The method used for pivoting in the vantage point tree.
     """
 
-    _cubical_cover: Union[ProximityCubicalCover, StandardCubicalCover]
+    _cubical_cover: ProximityCubicalCover | StandardCubicalCover
 
     def __init__(
         self,
         n_intervals: int = 1,
-        overlap_frac: Optional[float] = None,
+        overlap_frac: float | None = None,
         algorithm: CubicalAlgorithm = "proximity",
         kind: VPTreeKind = "flat",
         leaf_capacity: int = 1,
-        leaf_radius: Optional[float] = None,
+        leaf_radius: float | None = None,
         pivoting: PivotingStrategy = "disabled",
     ):
         self.n_intervals = n_intervals
@@ -604,7 +605,7 @@ class CubicalCover(ParamsMixin):
         self.leaf_radius = leaf_radius
         self.pivoting = pivoting
 
-    def _get_cubical_cover(self) -> Union[ProximityCubicalCover, StandardCubicalCover]:
+    def _get_cubical_cover(self) -> ProximityCubicalCover | StandardCubicalCover:
         params: dict[str, Any] = dict(
             n_intervals=self.n_intervals,
             overlap_frac=self.overlap_frac,
@@ -621,7 +622,7 @@ class CubicalCover(ParamsMixin):
             "The only possible values for algorithm are 'standard' and 'proximity'."
         )
 
-    def fit(self, X: ArrayRead[NDArray[np.float_]]) -> CubicalCover:
+    def fit(self, X: ArrayRead[NDArray[np.float64]]) -> CubicalCover:
         """
         Train internal parameters.
 
@@ -635,7 +636,7 @@ class CubicalCover(ParamsMixin):
         self._cubical_cover.fit(X)
         return self
 
-    def search(self, x: NDArray[np.float_]) -> list[int]:
+    def search(self, x: NDArray[np.float64]) -> list[int]:
         """
         Return a list of neighbors for the query point.
 
@@ -647,7 +648,7 @@ class CubicalCover(ParamsMixin):
         """
         return self._cubical_cover.search(x)
 
-    def apply(self, X: ArrayRead[NDArray[np.float_]]) -> Iterator[list[int]]:
+    def apply(self, X: ArrayRead[NDArray[np.float64]]) -> Iterator[list[int]]:
         """
         Covers the dataset using hypercubes.
 

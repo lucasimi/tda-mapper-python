@@ -31,7 +31,8 @@ this module is a NetworkX graph object.
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Generic, Iterator, Optional, TypeVar
+from collections.abc import Callable, Iterator
+from typing import Any, Generic, TypeVar
 
 import networkx as nx
 from joblib import Parallel, delayed
@@ -46,13 +47,6 @@ ATTR_SIZE = "size"
 
 
 _logger = logging.getLogger(__name__)
-
-logging.basicConfig(
-    format="%(asctime)s %(module)s %(levelname)s: %(message)s",
-    datefmt="%m/%d/%Y %I:%M:%S %p",
-    level=logging.INFO,
-    handlers=[logging.StreamHandler()],
-)
 
 S = TypeVar("S")
 T = TypeVar("T")
@@ -110,8 +104,7 @@ def mapper_labels(
         for local_id, local_lbl in zip(local_ids, local_lbls):
             if local_lbl >= 0:
                 itm_lbls[local_id].append(max_lbl + local_lbl)
-            if local_lbl > max_local_lbl:
-                max_local_lbl = local_lbl
+            max_local_lbl = max(max_local_lbl, local_lbl)
         max_lbl += max_local_lbl + 1
     return itm_lbls
 
@@ -296,7 +289,7 @@ class TrivialCover(ParamsMixin, Generic[T]):
         :return: A generator of lists of ids.
         """
         if len(X) > 0:
-            yield list(range(0, len(X)))
+            yield list(range(len(X)))
 
 
 class FailSafeClustering(ParamsMixin, Generic[T]):
@@ -313,18 +306,18 @@ class FailSafeClustering(ParamsMixin, Generic[T]):
         enable logging, or False to suppress it.
     """
 
-    _clustering: Optional[Clustering[T]]
+    _clustering: Clustering[T]
     _verbose: bool
     labels_: list[int]
 
     def __init__(
-        self, clustering: Optional[Clustering[T]] = None, verbose: bool = True
+        self, clustering: Clustering[T] | None = None, verbose: bool = True
     ) -> None:
         self.clustering = clustering
         self.verbose = verbose
 
     def fit(
-        self, X: ArrayRead[T], y: Optional[ArrayRead[T]] = None
+        self, X: ArrayRead[T], y: ArrayRead[T] | None = None
     ) -> FailSafeClustering[T]:
         """
         Fit the clustering algorithm to the data.
@@ -337,7 +330,7 @@ class FailSafeClustering(ParamsMixin, Generic[T]):
         :return: self
         """
         self._clustering = (
-            TrivialClustering() if self.clustering is None else self.clustering
+            TrivialClustering() if self.clustering is None else clone(self.clustering)
         )
         self._verbose = self.verbose
         try:
@@ -356,7 +349,7 @@ class TrivialClustering(ParamsMixin, Generic[T]):
 
     This class implements a trivial clustering algorithm that assigns all data
     points to the same cluster. It can be used as an argument of the class
-    :class:`tdamapper.core.MapperAlgorithm` to skip clustering in the
+    :class:`tdamapper.learn.MapperAlgorithm` to skip clustering in the
     construction of the Mapper graph.
     """
 
@@ -366,7 +359,7 @@ class TrivialClustering(ParamsMixin, Generic[T]):
         pass
 
     def fit(
-        self, X: ArrayRead[T], y: Optional[ArrayRead[T]] = None
+        self, X: ArrayRead[T], y: ArrayRead[T] | None = None
     ) -> TrivialClustering[T]:
         """
         Fit the clustering algorithm to the data.
