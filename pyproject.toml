@@ -86,7 +86,7 @@ omit = [
 
 [tool.black]
 line-length = 88
-target-version = ['py36']  
+target-version = ['py311']  
 skip-string-normalization = false
 include = '\.pyi?$'
 exclude = '''
