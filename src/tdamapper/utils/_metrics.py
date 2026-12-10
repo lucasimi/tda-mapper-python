@@ -3,41 +3,53 @@ from numba import njit
 from numpy.typing import NDArray
 
 
-@njit(fastmath=True)  # type: ignore
+@njit(fastmath=True)
 def euclidean(
-    x: NDArray[np.float_], y: NDArray[np.float_]
-) -> np.float_:  # pragma: no cover
-    return np.linalg.norm(x - y)
+    x: NDArray[np.float64], y: NDArray[np.float64]
+) -> float:
+    dist = 0.0
+    for i in range(x.size):
+        dist += (x[i] - y[i])**2
+    return dist**0.5
 
 
-@njit(fastmath=True)  # type: ignore
+@njit(fastmath=True)
 def manhattan(
-    x: NDArray[np.float_], y: NDArray[np.float_]
-) -> np.float_:  # pragma: no cover
-    return np.linalg.norm(x - y, ord=1)
+    x: NDArray[np.float64], y: NDArray[np.float64]
+) -> float:
+    dist = 0.0
+    for i in range(x.size):
+        dist += abs(x[i] - y[i])
+    return dist
 
 
-@njit(fastmath=True)  # type: ignore
+@njit(fastmath=True)
 def chebyshev(
-    x: NDArray[np.float_], y: NDArray[np.float_]
-) -> np.float_:  # pragma: no cover
-    return np.linalg.norm(x - y, ord=np.inf)
+    x: NDArray[np.float64], y: NDArray[np.float64]
+) -> float:
+    dist = 0.0
+    for i in range(x.size):
+        dist = max(dist, abs(x[i] - y[i]))
+    return dist
 
 
-@njit(fastmath=True)  # type: ignore
+@njit(fastmath=True)
 def minkowski(
-    p: int, x: NDArray[np.float_], y: NDArray[np.float_]
-) -> np.float_:  # pragma: no cover
-    return np.linalg.norm(x - y, ord=p)
+    p: float, x: NDArray[np.float64], y: NDArray[np.float64]
+) -> float:
+    dist = 0.0
+    for i in range(x.size):
+        dist += (x[i] - y[i])**p
+    return dist**(1.0 / p)
 
 
-@njit(fastmath=True)  # type: ignore
+@njit(fastmath=True)
 def cosine(
-    x: NDArray[np.float_], y: NDArray[np.float_]
-) -> np.float_:  # pragma: no cover
+    x: NDArray[np.float64], y: NDArray[np.float64]
+) -> float:
     xy = np.dot(x, y)
     xx = np.linalg.norm(x)
     yy = np.linalg.norm(y)
     similarity = xy / (xx * yy)
     res = np.sqrt(2.0 * (1.0 - similarity))
-    return np.float_(res)
+    return res

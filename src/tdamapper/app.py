@@ -5,7 +5,7 @@ This module provides a web app for visualizing Mapper graphs.
 import logging
 import os
 from dataclasses import asdict, dataclass, field
-from typing import Any, Callable, Literal, Optional
+from typing import Any, Callable, Literal
 
 import networkx as nx
 import numpy as np
@@ -157,7 +157,7 @@ def fix_data(data: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def lens_identity(X: NDArray[np.float_]) -> NDArray[np.float_]:
+def lens_identity(X: NDArray[np.float64]) -> NDArray[np.float64]:
     """
     Identity lens function that returns the input data as is.
 
@@ -167,7 +167,7 @@ def lens_identity(X: NDArray[np.float_]) -> NDArray[np.float_]:
     return X
 
 
-def lens_pca(n_components: int) -> Callable[[NDArray[np.float_]], NDArray[np.float_]]:
+def lens_pca(n_components: int) -> Callable[[NDArray[np.float64]], NDArray[np.float64]]:
     """
     Creates a lens function that reduces the dimensionality of the input data.
     This function applies PCA to the input data and returns the transformed
@@ -178,14 +178,16 @@ def lens_pca(n_components: int) -> Callable[[NDArray[np.float_]], NDArray[np.flo
         transformed data.
     """
 
-    def _pca(X: NDArray[np.float_]) -> NDArray[np.float_]:
+    def _pca(X: NDArray[np.float64]) -> NDArray[np.float64]:
         pca_model = PCA(n_components=n_components, random_state=RANDOM_SEED)
         return pca_model.fit_transform(X)
 
     return _pca
 
 
-def lens_umap(n_components: int) -> Callable[[NDArray[np.float_]], NDArray[np.float_]]:
+def lens_umap(
+    n_components: int,
+) -> Callable[[NDArray[np.float64]], NDArray[np.float64]]:
     """
     Creates a lens function that reduces the dimensionality of the input data.
     This function applies UMAP to the input data and returns the transformed
@@ -196,16 +198,14 @@ def lens_umap(n_components: int) -> Callable[[NDArray[np.float_]], NDArray[np.fl
         transformed data.
     """
 
-    def _umap(X: NDArray[np.float_]) -> NDArray[np.float_]:
+    def _umap(X: NDArray[np.float64]) -> NDArray[np.float64]:
         um = UMAP(n_components=n_components, random_state=RANDOM_SEED)
         return um.fit_transform(X)
 
     return _umap
 
 
-def run_mapper(
-    df: pd.DataFrame, **kwargs: Any
-) -> Optional[tuple[nx.Graph, pd.DataFrame]]:
+def run_mapper(df: pd.DataFrame, **kwargs: Any) -> tuple[nx.Graph, pd.DataFrame] | None:
     """
     Runs the Mapper algorithm on the provided DataFrame and returns the Mapper
     graph and the transformed DataFrame.
@@ -251,7 +251,7 @@ def run_mapper(
     elif lens_type == LENS_UMAP:
         lens = lens_umap(n_components=lens_umap_n_components)
 
-    cover: Cover[NDArray[np.float_]]
+    cover: Cover[NDArray[np.float64]]
     if cover_type == COVER_CUBICAL:
         cover = CubicalCover(
             n_intervals=cover_cubical_n_intervals,
@@ -265,7 +265,7 @@ def run_mapper(
         logger.error(f"Unknown cover type: {cover_type}")
         return None
 
-    clustering: Clustering[NDArray[np.float_]]
+    clustering: Clustering[NDArray[np.float64]]
     if clustering_type == CLUSTERING_TRIVIAL:
         clustering = TrivialClustering()
     elif clustering_type == CLUSTERING_KMEANS:
@@ -410,7 +410,7 @@ class App:
     load_type: Any
     load_example: Any
     storage: dict[str, Any]
-    draw_area: Optional[Any] = None
+    draw_area: Any | None = None
     plot_container: Any
     left_drawer: Any
 
@@ -901,7 +901,7 @@ class App:
         return notification
 
     def notification_running_stop(
-        self, notification: Any, message: str, type: Optional[str] = None
+        self, notification: Any, message: str, type: str | None = None
     ) -> None:
         """
         Stops the notification and updates it with the final message and type.

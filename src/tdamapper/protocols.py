@@ -11,7 +11,7 @@ and methods.
 
 from __future__ import annotations
 
-from typing import Iterator, Optional, Protocol, TypeVar
+from typing import Iterator, Protocol, TypeVar
 
 T_contra = TypeVar("T_contra", contravariant=True)
 T_co = TypeVar("T_co", covariant=True)
@@ -112,7 +112,7 @@ class Clustering(Protocol[T_contra]):
     labels_: list[int]
 
     def fit(
-        self, X: ArrayRead[T_contra], y: Optional[ArrayRead[T_contra]] = None
+        self, X: ArrayRead[T_contra], y: ArrayRead[T_contra] | None = None
     ) -> Clustering[T_contra]:
         """
         Fit the clustering algorithm to the data.

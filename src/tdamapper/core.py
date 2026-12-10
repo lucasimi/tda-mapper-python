@@ -31,7 +31,7 @@ this module is a NetworkX graph object.
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Generic, Iterator, Optional, TypeVar
+from typing import Any, Callable, Generic, Iterator, TypeVar
 
 import networkx as nx
 from joblib import Parallel, delayed
@@ -46,13 +46,6 @@ ATTR_SIZE = "size"
 
 
 _logger = logging.getLogger(__name__)
-
-logging.basicConfig(
-    format="%(asctime)s %(module)s %(levelname)s: %(message)s",
-    datefmt="%m/%d/%Y %I:%M:%S %p",
-    level=logging.INFO,
-    handlers=[logging.StreamHandler()],
-)
 
 S = TypeVar("S")
 T = TypeVar("T")
@@ -313,18 +306,18 @@ class FailSafeClustering(ParamsMixin, Generic[T]):
         enable logging, or False to suppress it.
     """
 
-    _clustering: Optional[Clustering[T]]
+    _clustering: Clustering[T] | None
     _verbose: bool
     labels_: list[int]
 
     def __init__(
-        self, clustering: Optional[Clustering[T]] = None, verbose: bool = True
+        self, clustering: Clustering[T] | None = None, verbose: bool = True
     ) -> None:
         self.clustering = clustering
         self.verbose = verbose
 
     def fit(
-        self, X: ArrayRead[T], y: Optional[ArrayRead[T]] = None
+        self, X: ArrayRead[T], y: ArrayRead[T] | None = None
     ) -> FailSafeClustering[T]:
         """
         Fit the clustering algorithm to the data.
@@ -366,7 +359,7 @@ class TrivialClustering(ParamsMixin, Generic[T]):
         pass
 
     def fit(
-        self, X: ArrayRead[T], y: Optional[ArrayRead[T]] = None
+        self, X: ArrayRead[T], y: ArrayRead[T] | None = None
     ) -> TrivialClustering[T]:
         """
         Fit the clustering algorithm to the data.
