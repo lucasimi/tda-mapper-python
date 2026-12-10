@@ -27,7 +27,7 @@ class MapperPlot:
 
     :param graph: The precomputed Mapper graph to be embedded. This can be
         obtained by calling :func:`tdamapper.core.mapper_graph` or
-        :func:`tdamapper.core.MapperAlgorithm.fit_transform`.
+        :func:`tdamapper.learn.MapperAlgorithm.fit_transform`.
     :param dim: The dimension of the graph embedding.
     :param iterations: The number of iterations used to construct the graph
         embedding.

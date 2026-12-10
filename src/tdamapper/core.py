@@ -349,7 +349,7 @@ class TrivialClustering(ParamsMixin, Generic[T]):
 
     This class implements a trivial clustering algorithm that assigns all data
     points to the same cluster. It can be used as an argument of the class
-    :class:`tdamapper.core.MapperAlgorithm` to skip clustering in the
+    :class:`tdamapper.learn.MapperAlgorithm` to skip clustering in the
     construction of the Mapper graph.
     """
 
