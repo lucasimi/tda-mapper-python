@@ -11,7 +11,8 @@ and methods.
 
 from __future__ import annotations
 
-from typing import Iterator, Protocol, TypeVar
+from collections.abc import Iterator
+from typing import Any, Protocol, TypeVar
 
 T_contra = TypeVar("T_contra", contravariant=True)
 T_co = TypeVar("T_co", covariant=True)
@@ -91,6 +92,18 @@ class Cover(Protocol[T_contra]):
     sets are eventually overlapping.
     """
 
+    def set_params(self, **params: Any) -> Cover[T_contra]:
+        """
+        Set public parameters. Only updates attributes that already exist.
+        """
+
+    def get_params(self, deep: bool = True) -> dict[str, Any]:
+        """
+        Get all public parameters of the object as a dictionary.
+
+        :param deep: A flag for returning also nested parameters.
+        """
+
     def apply(self, X: ArrayRead[T_contra]) -> Iterator[list[int]]:
         """
         Covers the dataset with open sets.
@@ -110,6 +123,18 @@ class Clustering(Protocol[T_contra]):
     """
 
     labels_: list[int]
+
+    def set_params(self, **params: Any) -> Clustering[T_contra]:
+        """
+        Set public parameters. Only updates attributes that already exist.
+        """
+
+    def get_params(self, deep: bool = True) -> dict[str, Any]:
+        """
+        Get all public parameters of the object as a dictionary.
+
+        :param deep: A flag for returning also nested parameters.
+        """
 
     def fit(
         self, X: ArrayRead[T_contra], y: ArrayRead[T_contra] | None = None

@@ -1,8 +1,8 @@
 import importlib
 from dataclasses import asdict
+
 from nicegui.testing import User
 from sklearn.datasets import load_digits
-
 
 RETRIES = 300
 
@@ -55,12 +55,12 @@ async def test_run_app_success(user: User) -> None:
     await user.should_see("Running Mapper...")
     await user.should_not_see("Run Mapper failed")
     await user.should_see("Run Mapper completed", retries=RETRIES)
-    #await user.should_see("Drawing Mapper...", retries=RETRIES)
+    # await user.should_see("Drawing Mapper...", retries=RETRIES)
     await user.should_not_see("Draw Mapper failed")
     await user.should_see("Draw Mapper completed", retries=RETRIES)
 
     user.find("Redraw").click()
-    #await user.should_see("Drawing Mapper...", retries=RETRIES)
+    # await user.should_see("Drawing Mapper...", retries=RETRIES)
     await user.should_not_see("Draw Mapper failed")
     await user.should_see("Draw Mapper completed", retries=RETRIES)
 

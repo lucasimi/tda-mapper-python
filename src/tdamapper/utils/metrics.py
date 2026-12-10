@@ -37,8 +37,8 @@ from typing import Any, Literal, get_args
 
 import numpy as np
 
-import tdamapper.utils._metrics as _metrics
 from tdamapper.protocols import Metric
+from tdamapper.utils import _metrics
 
 MetricLiteral = Literal[
     "euclidean",

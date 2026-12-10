@@ -4,7 +4,8 @@ This module provides common utilities and types for the vp-tree implementation.
 
 from __future__ import annotations
 
-from typing import Callable, Generic, Iterator, Literal, Protocol, TypeVar
+from collections.abc import Callable, Iterator
+from typing import Generic, Literal, Protocol, TypeVar
 
 import numpy as np
 from numpy.typing import NDArray

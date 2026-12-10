@@ -31,7 +31,8 @@ this module is a NetworkX graph object.
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Generic, Iterator, TypeVar
+from collections.abc import Callable, Iterator
+from typing import Any, Generic, TypeVar
 
 import networkx as nx
 from joblib import Parallel, delayed
@@ -103,8 +104,7 @@ def mapper_labels(
         for local_id, local_lbl in zip(local_ids, local_lbls):
             if local_lbl >= 0:
                 itm_lbls[local_id].append(max_lbl + local_lbl)
-            if local_lbl > max_local_lbl:
-                max_local_lbl = local_lbl
+            max_local_lbl = max(max_local_lbl, local_lbl)
         max_lbl += max_local_lbl + 1
     return itm_lbls
 
@@ -289,7 +289,7 @@ class TrivialCover(ParamsMixin, Generic[T]):
         :return: A generator of lists of ids.
         """
         if len(X) > 0:
-            yield list(range(0, len(X)))
+            yield list(range(len(X)))
 
 
 class FailSafeClustering(ParamsMixin, Generic[T]):
@@ -306,7 +306,7 @@ class FailSafeClustering(ParamsMixin, Generic[T]):
         enable logging, or False to suppress it.
     """
 
-    _clustering: Clustering[T] | None
+    _clustering: Clustering[T]
     _verbose: bool
     labels_: list[int]
 
@@ -330,7 +330,7 @@ class FailSafeClustering(ParamsMixin, Generic[T]):
         :return: self
         """
         self._clustering = (
-            TrivialClustering() if self.clustering is None else self.clustering
+            TrivialClustering() if self.clustering is None else clone(self.clustering)
         )
         self._verbose = self.verbose
         try:

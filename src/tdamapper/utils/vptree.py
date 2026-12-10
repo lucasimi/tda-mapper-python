@@ -2,7 +2,7 @@
 A module for fast knn and range searches, depending only on a given metric
 """
 
-from typing import Generic, Literal, Type, TypeVar
+from typing import Generic, Literal, TypeVar
 
 from tdamapper.protocols import ArrayRead, Metric
 from tdamapper.utils.vptree_flat.vptree import VPTree as FVPT
@@ -39,7 +39,7 @@ class VPTree(Generic[T]):
         leaf_radius: float = 0.0,
         pivoting: PivotingStrategy = "disabled",
     ) -> None:
-        builder: Type[FVPT[T]] | Type[HVPT[T]]
+        builder: type[FVPT[T] | HVPT[T]]
         if kind == "flat":
             builder = FVPT
         elif kind == "hierarchical":

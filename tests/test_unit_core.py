@@ -1,3 +1,5 @@
+import time
+
 import networkx as nx
 import numpy as np
 import pytest
@@ -5,7 +7,9 @@ from sklearn.cluster import DBSCAN, AgglomerativeClustering
 from sklearn.datasets import load_digits
 from sklearn.decomposition import PCA
 
+from tdamapper._common import ParamsMixin
 from tdamapper.core import (
+    FailSafeClustering,
     TrivialClustering,
     TrivialCover,
     mapper_connected_components,
@@ -18,6 +22,19 @@ from tdamapper.cover import (
     StandardCubicalCover,
 )
 from tdamapper.learn import MapperAlgorithm
+
+
+class SlowParityClustering(ParamsMixin):
+    """Deterministic labels that differ per chart; sleeps so fits overlap."""
+
+    def __init__(self, delay=0.01):
+        self.delay = delay
+
+    def fit(self, X, y=None):
+        self.labels_ = [int(x[0] * 1000) % 2 for x in X]
+        time.sleep(self.delay)
+        return self
+
 
 dist = "euclidean"
 
@@ -189,7 +206,6 @@ def test_mock_connected_components():
     data = [0, 1, 2, 3]
 
     class MockCover:
-
         def apply(self, X):
             yield [0, 3]
             yield [1, 3]
@@ -210,7 +226,6 @@ def test_mock_labels():
     data = [0, 1, 2, 3]
 
     class MockCover:
-
         def apply(self, X):
             yield [0, 3]
             yield [1, 3]
@@ -238,3 +253,12 @@ def test_full():
     graph = mapper.fit_transform(X, y)
     assert 381 == len(graph.nodes())
     assert 736 == len(graph.edges())
+
+
+def test_parallel_matches_sequential():
+    X = np.random.default_rng(42).random((500, 1))
+    cover = CubicalCover(n_intervals=10, overlap_frac=0.3)
+    clustering = FailSafeClustering(SlowParityClustering())
+    expected = mapper_labels(X, X, cover, clustering, n_jobs=1)
+    actual = mapper_labels(X, X, cover, clustering, n_jobs=8)
+    assert actual == expected
