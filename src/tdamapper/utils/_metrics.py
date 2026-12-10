@@ -35,7 +35,7 @@ def chebyshev(
 
 @njit(fastmath=True)
 def minkowski(
-    p: int, x: NDArray[np.float64], y: NDArray[np.float64]
+    p: float, x: NDArray[np.float64], y: NDArray[np.float64]
 ) -> float:
     dist = 0.0
     for i in range(x.size):
