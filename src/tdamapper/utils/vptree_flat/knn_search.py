@@ -67,6 +67,8 @@ class KnnSearch(Generic[T]):
 
     def _search_iter(self) -> list[T]:
         self._result = MaxHeap()
+        if self._array.size() == 0:
+            return self._get_items()
         stack = [(0, self._array.size(), 0.0, _PRE)]
         while stack:
             start, end, thr, action = stack.pop()

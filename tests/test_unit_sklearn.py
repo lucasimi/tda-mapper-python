@@ -3,9 +3,8 @@ import logging
 import numpy as np
 import pytest
 from sklearn.cluster import DBSCAN
-from sklearn.utils.estimator_checks import check_estimator
 
-from tdamapper._common import clone
+from tdamapper._common import ParamsMixin, clone
 from tdamapper.core import TrivialClustering, TrivialCover
 from tdamapper.cover import (
     BallCover,
@@ -15,6 +14,7 @@ from tdamapper.cover import (
     StandardCubicalCover,
 )
 from tdamapper.learn import MapperAlgorithm, MapperClustering
+from tests.estimator_checks import iter_estimator_checks
 from tests.setup_logging import setup_logging
 
 setup_logging()
@@ -44,9 +44,9 @@ def _test_repr(obj):
 
 def _test_params(obj, params):
     obj.set_params(**params)
-    params = obj.get_params(deep=True)
+    actual = obj.get_params(deep=True)
     for k, v in params.items():
-        assert v == v
+        assert actual[k] == v
 
 
 @pytest.mark.parametrize(
@@ -76,7 +76,7 @@ def test_mapper_estimator(estimator, cover, clustering):
     Test that the estimator is compliant with scikit-learn's estimator checks.
     """
     est = estimator(cover=cover, clustering=clustering)
-    for est_, check in check_estimator(est, generate_only=True):
+    for est_, check in iter_estimator_checks(est):
         # logger.info(f'{check}')
         check(est_)
 
@@ -109,3 +109,58 @@ def test_obj(obj, params):
     _test_clone(obj)
     _test_repr(obj)
     _test_params(obj, params)
+
+
+def test_fit_transform_without_y():
+    """
+    fit_transform must accept X alone, like fit and scikit-learn estimators.
+    """
+    data = [[0.0], [1.0], [2.0]]
+    graph = MapperAlgorithm().fit_transform(data)
+    assert graph.number_of_nodes() == 1
+
+
+class _RequiredArgClustering(ParamsMixin):
+    """
+    A clustering that requires a constructor argument.
+    """
+
+    def __init__(self, k: int) -> None:
+        self.k = k
+
+    def fit(self, X, y=None):
+        self.labels_ = [0 for _ in X]
+        return self
+
+
+def test_clone_with_required_constructor_argument():
+    """
+    clone and repr must work for components whose constructor has required
+    arguments.
+    """
+    obj = _RequiredArgClustering(2)
+    obj_clone = clone(obj)
+    assert obj_clone.k == 2
+    assert repr(obj_clone) == repr(obj)
+    data = [[0.0], [1.0], [2.0]]
+    graph = MapperAlgorithm(clustering=_RequiredArgClustering(2)).fit_transform(data)
+    assert graph.number_of_nodes() == 1
+
+
+def test_estimator_accepts_object_data():
+    """
+    The estimator must accept datasets of arbitrary objects when the chosen
+    cover and clustering can handle them, as documented.
+    """
+    data = [["a"], ["b"], ["c"]]
+    graph = MapperAlgorithm().fit_transform(data)
+    assert graph.number_of_nodes() == 1
+
+
+def test_estimator_rejects_nan():
+    """
+    Numeric input must still be validated for NaNs.
+    """
+    data = np.array([[0.0], [np.nan]])
+    with pytest.raises(ValueError):
+        MapperAlgorithm().fit(data)

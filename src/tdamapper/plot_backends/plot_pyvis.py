@@ -262,7 +262,6 @@ def _compute_net(
         target_id = int(edge[1])
         edge_color = _EDGE_COLOR
         edge_width = _EDGE_WIDTH
-        edge_width = 1.5
         net.add_edge(source_id, target_id, color=edge_color, width=edge_width)
 
     return net, min_node_color, max_node_color

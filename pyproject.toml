@@ -80,7 +80,6 @@ where = ["src"]
 
 [tool.coverage.run]
 omit = [
-    "**/_*.py",
     "benchmarks/*.py",
 ]
 

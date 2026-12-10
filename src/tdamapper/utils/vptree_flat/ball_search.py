@@ -51,6 +51,8 @@ class BallSearch(Generic[T]):
         return dist < self._eps
 
     def _search_iter(self) -> list[T]:
+        if self._array.size() == 0:
+            return []
         stack = [(0, self._array.size())]
         result = []
         while stack:

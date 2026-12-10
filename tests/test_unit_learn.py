@@ -1,10 +1,10 @@
 import networkx as nx
 import numpy as np
-from sklearn.utils.estimator_checks import check_estimator
 
 from tdamapper.core import TrivialClustering, TrivialCover
 from tdamapper.cover import BallCover
 from tdamapper.learn import MapperAlgorithm, MapperClustering
+from tests.estimator_checks import iter_estimator_checks
 
 
 def euclidean(x, y):
@@ -16,7 +16,7 @@ def dataset(dim=10, num=1000):
 
 
 def run_tests(estimator):
-    for est, check in check_estimator(estimator, generate_only=True):
+    for est, check in iter_estimator_checks(estimator):
         check(est)
 
 

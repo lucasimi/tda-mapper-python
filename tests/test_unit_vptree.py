@@ -127,6 +127,21 @@ def test_vptree_small_dataset(builder, dataset):
     vpt = builder(dataset, metric=lambda x, y: abs(x - y))
     array = vpt.array
     assert array.size() == len(dataset)
+    if dataset:
+        assert vpt.knn_search(dataset[0], 1) == [dataset[0]]
+        assert vpt.ball_search(dataset[0], 0.0) == [dataset[0]]
+    else:
+        assert vpt.knn_search(0, 1) == []
+        assert vpt.ball_search(0, 0.0) == []
+
+
+@pytest.mark.parametrize("builder", [HVPT, FVPT])
+def test_vptree_invalid_leaf_capacity(builder):
+    """
+    A non-positive leaf_capacity used to make the flat builder loop forever.
+    """
+    with pytest.raises(ValueError):
+        builder([1, 2, 3], metric=lambda x, y: abs(x - y), leaf_capacity=0)
 
 
 @pytest.mark.parametrize("pivoting", ["disabled", "random", "furthest"])

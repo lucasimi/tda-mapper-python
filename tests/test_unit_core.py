@@ -36,6 +36,16 @@ class SlowParityClustering(ParamsMixin):
         return self
 
 
+class FailingClustering(ParamsMixin):
+    """Clustering that always raises the configured exception."""
+
+    def __init__(self, error=TypeError):
+        self.error = error
+
+    def fit(self, X, y=None):
+        raise self.error("clustering failed")
+
+
 dist = "euclidean"
 
 
@@ -262,3 +272,10 @@ def test_parallel_matches_sequential():
     expected = mapper_labels(X, X, cover, clustering, n_jobs=1)
     actual = mapper_labels(X, X, cover, clustering, n_jobs=8)
     assert actual == expected
+
+
+@pytest.mark.parametrize("error", [ValueError, TypeError, RuntimeError])
+def test_failsafe_clustering_recovers_from_any_exception(error):
+    clustering = FailSafeClustering(FailingClustering(error), verbose=False)
+    clustering.fit([[0.0], [1.0]])
+    assert clustering.labels_ == [0, 0]

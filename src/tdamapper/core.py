@@ -23,7 +23,7 @@ algorithm and its applications, see
     the Analysis of High Dimensional Data Sets and 3D Object Recognition",
     Eurographics Symposium on Point-Based Graphics, 2007.
 
-This module provides the class :class:`tdamapper.core.MapperAlgorithm`, which
+This module provides the class :class:`tdamapper.learn.MapperAlgorithm`, which
 encapsulates the algorithm and its parameters. The Mapper graph produced by
 this module is a NetworkX graph object.
 """
@@ -336,9 +336,13 @@ class FailSafeClustering(ParamsMixin, Generic[T]):
         try:
             self._clustering.fit(X, y)
             self.labels_ = self._clustering.labels_
-        except ValueError as err:
+        except Exception as err:
             if self._verbose:
-                _logger.warning("Unable to perform clustering on local chart: %s", err)
+                _logger.warning(
+                    "Unable to perform clustering on local chart: %s",
+                    err,
+                    exc_info=True,
+                )
             self.labels_ = [0 for _ in X]
         return self
 

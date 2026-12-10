@@ -7,7 +7,7 @@ from tdamapper.learn import MapperAlgorithm
 from tdamapper.plot import MapperPlot
 
 
-def test_two_connected_clusters():
+def test_two_connected_clusters(tmp_path):
     data = [
         np.array([0.0, 1.0]),
         np.array([1.0, 0.0]),
@@ -51,16 +51,16 @@ def test_two_connected_clusters():
         width=512,
         height=512,
         colors=data,
-        output_file="network.html",
+        output_file=str(tmp_path / "network.html"),
     )
 
 
-def test_empty_graph():
+def test_empty_graph(tmp_path):
     empty_graph = nx.Graph()
     mapper_plot = MapperPlot(empty_graph, dim=2)
     mapper_plot.plot_matplotlib(colors=[])
     mapper_plot.plot_plotly(colors=[])
-    mapper_plot.plot_pyvis(colors=[], output_file="tmp.html")
+    mapper_plot.plot_pyvis(colors=[], output_file=str(tmp_path / "tmp.html"))
 
 
 def test_two_connected_clusters_deprecated():

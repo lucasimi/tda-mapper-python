@@ -54,6 +54,8 @@ class VPTree(Generic[T]):
         self.leaf_capacity = leaf_capacity
         self.leaf_radius = leaf_radius
         self.pivoting = pivoting
+        if leaf_capacity < 1:
+            raise ValueError("The parameter leaf_capacity is expected to be >= 1")
         self.tree, self.array = Builder(self, X).build()
 
     def ball_search(self, point: T, eps: float, inclusive: bool = True) -> list[T]:

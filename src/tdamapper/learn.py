@@ -183,7 +183,9 @@ class MapperAlgorithm(EstimatorMixin, ParamsMixin, Generic[S_contra, T_contra]):
         self._set_n_features_in(X)
         return self
 
-    def fit_transform(self, X: ArrayRead[S_contra], y: ArrayRead[T_contra]) -> nx.Graph:
+    def fit_transform(
+        self, X: ArrayRead[S_contra], y: ArrayRead[T_contra] | None = None
+    ) -> nx.Graph:
         """
         Create the Mapper graph.
 

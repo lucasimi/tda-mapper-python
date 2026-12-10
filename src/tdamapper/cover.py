@@ -107,7 +107,7 @@ class BallCover(ParamsMixin, Generic[T_contra]):
 
     _radius: float
     _data: list[tuple[int, T_contra]]
-    _vptree: VPTree[tuple[int, T_contra]]
+    _vptree: VPTree[tuple[int, T_contra]] | None
 
     def __init__(
         self,
@@ -126,6 +126,7 @@ class BallCover(ParamsMixin, Generic[T_contra]):
         self.leaf_capacity = leaf_capacity
         self.leaf_radius = leaf_radius
         self.pivoting = pivoting
+        self._vptree = None
 
     def fit(self, X: ArrayRead[T_contra]) -> BallCover[T_contra]:
         """
@@ -138,6 +139,8 @@ class BallCover(ParamsMixin, Generic[T_contra]):
         :param X: A dataset of n points.
         :return: The object itself.
         """
+        if self.radius <= 0.0:
+            raise ValueError("The parameter radius is expected to be > 0.0")
         metric = get_metric(self.metric, **(self.metric_params or {}))
         self._radius = self.radius
         self._data = list(enumerate(X))
@@ -208,7 +211,7 @@ class KNNCover(ParamsMixin, Generic[T_contra]):
 
     _neighbors: int
     _data: list[tuple[int, T_contra]]
-    _vptree: VPTree[tuple[int, T_contra]]
+    _vptree: VPTree[tuple[int, T_contra]] | None
 
     def __init__(
         self,
@@ -227,6 +230,7 @@ class KNNCover(ParamsMixin, Generic[T_contra]):
         self.leaf_capacity = leaf_capacity
         self.leaf_radius = leaf_radius
         self.pivoting = pivoting
+        self._vptree = None
 
     def fit(self, X: ArrayRead[T_contra]) -> KNNCover[T_contra]:
         """
@@ -239,6 +243,8 @@ class KNNCover(ParamsMixin, Generic[T_contra]):
         :param X: A dataset of n points.
         :return: The object itself.
         """
+        if self.neighbors < 1:
+            raise ValueError("The parameter neighbors is expected to be >= 1")
         metric = get_metric(self.metric, **(self.metric_params or {}))
         self._neighbors = self.neighbors
         self._data = list(enumerate(X))
@@ -313,7 +319,7 @@ class BaseCubicalCover:
     _min: NDArray[np.float64]
     _max: NDArray[np.float64]
     _delta: NDArray[np.float64]
-    _cover: BallCover[NDArray[np.float64]]
+    _cover: BallCover[NDArray[np.float64]] | None
 
     def __init__(
         self,
@@ -330,6 +336,7 @@ class BaseCubicalCover:
         self.leaf_capacity = leaf_capacity
         self.leaf_radius = leaf_radius
         self.pivoting = pivoting
+        self._cover = None
 
     def _get_center(
         self, x: NDArray[np.float64]
@@ -360,7 +367,6 @@ class BaseCubicalCover:
     ) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
         if (X is None) or len(X) == 0:
             raise ValueError("The dataset is empty.")
-        _min, _max = X[0], X[0]
         eps = np.finfo(np.float64).eps
         _min = np.min(X, axis=0)
         _max = np.max(X, axis=0)
@@ -378,6 +384,8 @@ class BaseCubicalCover:
         :param X: A dataset of n points.
         :return: The object itself.
         """
+        if self.n_intervals < 1:
+            raise ValueError("The parameter n_intervals is expected to be >= 1")
         if len(X) == 0:
             return self
         X_ = np.asarray(X).reshape(len(X), -1).astype(float)
@@ -414,6 +422,8 @@ class BaseCubicalCover:
         :param x: A query point for which we want to find neighbors.
         :return: The indices of the neighbors contained in the dataset.
         """
+        if self._cover is None:
+            return []
         center = self._phi(x)
         return self._cover.search(center)
 
@@ -423,9 +433,9 @@ class ProximityCubicalCover(BaseCubicalCover, ParamsMixin):
     Cover algorithm based on the `cubical proximity function`, which covers
     data with open hypercubes of uniform size and overlap. The cubical cover is
     obtained by selecting a subsect of all the hypercubes that intersect the
-    dataset using proximity net (see :class:`tdamapper.core.Proximity`).
+    dataset using proximity net (see :func:`tdamapper.core.proximity_net`).
     For an open cover containing all the hypercubes interecting the dataset
-    use :class:`tdamapper.core.StandardCubicalCover`.
+    use :class:`tdamapper.cover.StandardCubicalCover`.
 
     A hypercube is a multidimensional generalization of a square or a cube.
     The size and overlap of the hypercubes are determined by the number of
@@ -585,7 +595,7 @@ class CubicalCover(ParamsMixin):
     :param pivoting: The method used for pivoting in the vantage point tree.
     """
 
-    _cubical_cover: ProximityCubicalCover | StandardCubicalCover
+    _cubical_cover: ProximityCubicalCover | StandardCubicalCover | None
 
     def __init__(
         self,
@@ -604,6 +614,7 @@ class CubicalCover(ParamsMixin):
         self.leaf_capacity = leaf_capacity
         self.leaf_radius = leaf_radius
         self.pivoting = pivoting
+        self._cubical_cover = None
 
     def _get_cubical_cover(self) -> ProximityCubicalCover | StandardCubicalCover:
         params: dict[str, Any] = dict(
@@ -646,6 +657,8 @@ class CubicalCover(ParamsMixin):
         :param x: A query point for which we want to find neighbors.
         :return: The indices of the neighbors contained in the dataset.
         """
+        if self._cubical_cover is None:
+            return []
         return self._cubical_cover.search(x)
 
     def apply(self, X: ArrayRead[NDArray[np.float64]]) -> Iterator[list[int]]:

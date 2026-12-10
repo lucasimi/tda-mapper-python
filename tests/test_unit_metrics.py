@@ -129,6 +129,28 @@ def test_cosine():
     assert cosine()(u, v) == math.sqrt(2.0)
 
 
+@pytest.mark.parametrize("dataset", [SIMPLE, TWO_LINES, GRID, RANDOM])
+def test_cosine_self_distance_is_zero(dataset):
+    """
+    Cosine distance must be zero for a point compared against itself.
+
+    Floating-point rounding used to make the similarity slightly larger than
+    one, producing NaN or a small positive distance for identical vectors.
+    """
+    c = cosine()
+    for point in dataset:
+        assert c(point, point) == 0.0
+
+
+def test_cosine_zero_vector():
+    c = cosine()
+    zero = np.zeros(3)
+    v = np.array([1.0, 0.0, 0.0])
+    assert c(zero, zero) == 0.0
+    assert c(zero, v) == 1.0
+    assert c(v, zero) == 1.0
+
+
 def test_minkowski():
     u = np.array([0.0, 1.0, 2.0, 3.0])
     v = np.array([1.0, 2.0, 3.0, 4.0])

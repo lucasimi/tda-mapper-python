@@ -198,9 +198,37 @@ def test_params(cover, params):
     Test that the cover can get and set parameters correctly.
     """
     cover.set_params(**params)
-    params = cover.get_params(deep=True)
+    actual = cover.get_params(deep=True)
     for k, v in params.items():
-        assert params[k] == v
+        assert actual[k] == v
+
+
+def test_invalid_cover_parameters():
+    """
+    Invalid cover parameters must raise instead of silently producing empty or
+    nonsensical covers.
+    """
+    data = [[0.0], [1.0]]
+    with pytest.raises(ValueError):
+        BallCover(0.0).fit(data)
+    with pytest.raises(ValueError):
+        BallCover(-1.0).fit(data)
+    with pytest.raises(ValueError):
+        KNNCover(0).fit(data)
+    with pytest.raises(ValueError):
+        CubicalCover(0).fit(data)
+
+
+@pytest.mark.parametrize(
+    "cover",
+    [BallCover(), KNNCover(), ProximityCubicalCover(), CubicalCover()],
+)
+def test_search_before_fit(cover):
+    """
+    Searching before fitting must return an empty list instead of raising an
+    AttributeError.
+    """
+    assert cover.search([0.0, 0.0]) == []
 
 
 def test_cubical_cover():

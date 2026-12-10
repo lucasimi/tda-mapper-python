@@ -69,7 +69,7 @@ class EstimatorMixin:
 
     def _validate_X_y(
         self, X: ArrayRead[Any], y: ArrayRead[Any]
-    ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    ) -> tuple[NDArray[Any], NDArray[Any]]:
         """
         Validate the input data `X` and target `y`.
 
@@ -99,21 +99,30 @@ class EstimatorMixin:
         if np.iscomplexobj(X_) or np.iscomplexobj(y_):
             raise ValueError("Complex data not supported.")
 
-        if X_.dtype == np.object_:
-            X_ = np.array(X_, dtype=float)
+        X_ = self._coerce_numeric(X_)
+        y_ = self._coerce_numeric(y_)
 
-        if y_.dtype == np.object_:
-            y_ = np.array(y_, dtype=float)
-
-        if (
-            np.isnan(X_).any()
-            or np.isinf(X_).any()
-            or np.isnan(y_).any()
-            or np.isinf(y_).any()
-        ):
-            raise ValueError("NaNs or infinite values not supported.")
+        for arr in (X_, y_):
+            if np.issubdtype(arr.dtype, np.number):
+                if np.isnan(arr).any() or np.isinf(arr).any():
+                    raise ValueError("NaNs or infinite values not supported.")
 
         return X_, y_
+
+    def _coerce_numeric(self, arr: NDArray[Any]) -> NDArray[Any]:
+        """
+        Convert an array to a numeric dtype when possible.
+
+        Non-numeric arrays (e.g. datasets of arbitrary objects) are returned
+        unchanged so that covers and clusterings that can handle them are still
+        usable.
+        """
+        if np.issubdtype(arr.dtype, np.number):
+            return arr
+        try:
+            return arr.astype(float)
+        except (TypeError, ValueError):
+            return arr
 
     def _set_n_features_in(self, X: Array[Any]) -> None:
         """
@@ -175,16 +184,20 @@ class ParamsMixin:
         return self
 
     def __repr__(self) -> str:
-        obj_noargs = type(self)()
+        try:
+            defaults = type(self)().__dict__
+        except TypeError:
+            # The class requires constructor arguments and cannot be
+            # instantiated without them; show all public parameters instead.
+            defaults = None
         args_repr = []
         for k, v in self.__dict__.items():
             if not self._is_param_public(k):
                 continue
-            v_default = getattr(obj_noargs, k)
-            v_default_repr = repr(v_default)
-            v_repr = repr(v)
-            if not v_repr == v_default_repr:
-                args_repr.append(f"{k}={v_repr}")
+            if defaults is not None:
+                if k in defaults and repr(v) == repr(defaults[k]):
+                    continue
+            args_repr.append(f"{k}={v!r}")
         return f"{self.__class__.__name__}({', '.join(args_repr)})"
 
 
@@ -196,10 +209,8 @@ def clone(obj: P) -> P:
     :param obj: An estimator to be cloned.
     :return: A new estimator with the same parameters.
     """
-    params = obj.get_params(deep=True)
-    obj_noargs = type(obj)()
-    obj_noargs.set_params(**params)
-    return obj_noargs
+    params = obj.get_params(deep=False)
+    return type(obj)(**params)
 
 
 def profile(n_lines: int = 10) -> Callable[..., Any]:
