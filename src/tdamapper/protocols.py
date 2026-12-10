@@ -11,7 +11,7 @@ and methods.
 
 from __future__ import annotations
 
-from typing import Iterator, Optional, Protocol, TypeVar
+from typing import Iterator, Protocol, TypeVar
 
 T_contra = TypeVar("T_contra", contravariant=True)
 T_co = TypeVar("T_co", covariant=True)

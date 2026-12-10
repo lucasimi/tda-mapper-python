@@ -31,7 +31,7 @@ this module is a NetworkX graph object.
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Generic, Iterator, Optional, TypeVar
+from typing import Any, Callable, Generic, Iterator, TypeVar
 
 import networkx as nx
 from joblib import Parallel, delayed
@@ -46,13 +46,6 @@ ATTR_SIZE = "size"
 
 
 _logger = logging.getLogger(__name__)
-
-logging.basicConfig(
-    format="%(asctime)s %(module)s %(levelname)s: %(message)s",
-    datefmt="%m/%d/%Y %I:%M:%S %p",
-    level=logging.INFO,
-    handlers=[logging.StreamHandler()],
-)
 
 S = TypeVar("S")
 T = TypeVar("T")

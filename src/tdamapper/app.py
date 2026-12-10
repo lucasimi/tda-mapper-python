@@ -5,7 +5,7 @@ This module provides a web app for visualizing Mapper graphs.
 import logging
 import os
 from dataclasses import asdict, dataclass, field
-from typing import Any, Callable, Literal, Optional
+from typing import Any, Callable, Literal
 
 import networkx as nx
 import numpy as np

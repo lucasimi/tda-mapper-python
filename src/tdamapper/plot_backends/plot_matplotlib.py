@@ -4,7 +4,7 @@ matplotlib.
 """
 
 import math
-from typing import Any, Callable, Optional, Union
+from typing import Any, Callable
 
 import matplotlib.pyplot as plt
 import networkx as nx

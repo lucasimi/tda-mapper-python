@@ -2,7 +2,7 @@
 This module provides functionalities to visualize the Mapper graph.
 """
 
-from typing import Any, Callable, Literal, Optional, Union
+from typing import Any, Callable, Literal
 
 import igraph as ig
 import networkx as nx

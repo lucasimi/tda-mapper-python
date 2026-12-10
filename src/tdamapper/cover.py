@@ -9,7 +9,7 @@ Indeed, the overlaps of the open subsets define the edges of the Mapper graph.
 from __future__ import annotations
 
 import math
-from typing import Any, Callable, Generic, Iterator, Literal, Optional, TypeVar, Union
+from typing import Any, Callable, Generic, Iterator, Literal, TypeVar
 
 import numpy as np
 from numpy.typing import NDArray

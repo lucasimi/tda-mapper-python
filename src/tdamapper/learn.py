@@ -11,7 +11,7 @@ scikit-learn's conventions for estimators.
 
 from __future__ import annotations
 
-from typing import Generic, Optional, TypeVar
+from typing import Generic, TypeVar
 
 import networkx as nx
 
